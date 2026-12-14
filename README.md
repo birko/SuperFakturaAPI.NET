@@ -159,7 +159,7 @@ Class that wrappes invoice API calls
 * **GetPeppolStatus(int id)** - gets the latest Peppol sending status of invoice with given `id` (`PeppolSendStatus`: `Status`, `ProviderStatus`, `FailureCode`, ...). A failed send is `Status = "failed"`, not an exception. `ProviderStatus = "accepted"` is the final positive outcome
 * **DeleteItem(int id, int itemid)** - deletes item with `itemid` from invoice with given `id`
 * **DeleteItem(int id, int[] itemid)** - deletes items according given list of `itemid` from invoice with given `id`
-* **AddPayment(Request.Invoice.Payment payment)** - adds payment to invoice. `Created` is the payment's day (`Date` is its obsolete old name). In payments read back (`Detail.InvoicePayment`), the sum paid is `IncomeWithVAT`, not `Amount`, and the payment's day is `Created`
+* **AddPayment(Request.Invoice.Payment payment)** - adds payment to invoice. `Created` is the payment's day (`Date` is its obsolete old name). In payments read back (`Detail.InvoicePayment`), the sum paid is `IncomeWithVAT`, not `Amount`, and the payment's day is `Created`. The API currently does not store `DocumentNumber`: on the sandbox the row's `document_no` stays empty for transfer and cash payments, whether it is sent as `document_no` (as documented) or `document_number`
 * **DeletePayment(int id)** - deletes invoice payment  with given payment `id`
 * **AddRelatedItem(Request.RelatedItem relatedItem)** - adds related item to expense
 * **DeleteRelatedItem(int id)** - deletes related item with given relation `id`
