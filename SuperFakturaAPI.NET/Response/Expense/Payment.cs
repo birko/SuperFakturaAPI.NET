@@ -5,8 +5,6 @@ namespace Birko.SuperFaktura.Response.Expense
 {
     public class Payment : Request.Expense.Payment
     {
-        [JsonProperty(PropertyName = "created", NullValueHandling = NullValueHandling.Ignore)]
-        public DateTime Created { get; set; }
         [JsonProperty(PropertyName = "exchange_rate", NullValueHandling = NullValueHandling.Ignore)]
         public decimal ExchangeRate { get; set; }
         [JsonProperty(PropertyName = "expense_exchange_rate", NullValueHandling = NullValueHandling.Ignore)]

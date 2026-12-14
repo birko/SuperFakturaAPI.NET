@@ -883,13 +883,20 @@ namespace SuperFaktura.Tests
             var detail = await CreateTestInvoice();
             try
             {
+                // a day in the past, so a payment dated "today" (the day field ignored) fails
+                var day = DateTime.Today.AddDays(-3);
                 var task = await apiClient.Invoices.AddPayment(new Birko.SuperFaktura.Request.Invoice.Payment()
                 {
                     InvoiceID = detail.Invoice.ID.Value,
                     Amount = 0.5m,
+                    Created = day,
                 });
                 task.ShouldNotBeNull();
                 task.PaymentID.ShouldNotBeNull();
+                task.Created.Date.ShouldBe(day);
+
+                var view = await apiClient.Invoices.View(detail.Invoice.ID.Value);
+                view.InvoicePayment.Single(x => x.ID == task.PaymentID.Value).Created.Date.ShouldBe(day);
             }
             finally
             {

@@ -34,6 +34,55 @@ namespace SuperFaktura.Tests
         }
 
         [Fact]
+        public void InvoicePaymentSendsItsDayAsCreated()
+        {
+            var json = Serialize(new Birko.SuperFaktura.Request.Invoice.Payment { InvoiceID = 1, Created = new System.DateTime(2026, 12, 3) });
+
+            json.ContainsKey("date").ShouldBeFalse();
+            json["created"].Type.ShouldBe(JTokenType.String);
+            json["created"].Value<string>().ShouldBe("2026-12-03");
+        }
+
+        [Fact]
+        public void PaymentDateIsAnAliasOfCreated()
+        {
+#pragma warning disable CS0618 // Date is the obsolete name of Created
+            var invoicePayment = new Birko.SuperFaktura.Request.Invoice.Payment { Date = new System.DateTime(2026, 12, 3) };
+            var expensePayment = new Birko.SuperFaktura.Request.Expense.Payment { Date = new System.DateTime(2026, 12, 3) };
+#pragma warning restore CS0618
+
+            invoicePayment.Created.ShouldBe(new System.DateTime(2026, 12, 3));
+            Serialize(invoicePayment).Properties().Count(p => p.Name == "created" || p.Name == "date").ShouldBe(1);
+            expensePayment.Created.ShouldBe(new System.DateTime(2026, 12, 3));
+            Serialize(expensePayment).Properties().Count(p => p.Name == "created" || p.Name == "date").ShouldBe(1);
+        }
+
+        [Theory]
+        [InlineData("2026-12-03")]
+        [InlineData("2026-12-03 00:00:00")]
+        public void PaymentResponsesReadCreated(string created)
+        {
+            JsonConvert.DeserializeObject<Birko.SuperFaktura.Response.Invoice.Payment>("{\"created\":\"" + created + "\"}")
+                .Created.ShouldBe(new System.DateTime(2026, 12, 3));
+            JsonConvert.DeserializeObject<Birko.SuperFaktura.Response.Expense.Payment>("{\"created\":\"" + created + "\"}")
+                .Created.ShouldBe(new System.DateTime(2026, 12, 3));
+        }
+
+        [Fact]
+        public void InvoicePaymentResponseReadsAndSendsCreated()
+        {
+            var payment = JsonConvert.DeserializeObject<Birko.SuperFaktura.Response.Invoice.Payment>(
+                "{\"amount\":\"0.40\",\"vat\":\"4.60\",\"income_with_vat\":\"5.00\",\"created\":\"2026-12-03 00:00:00\",\"created_date\":\"2026-12-01\"}");
+
+            payment.Created.ShouldBe(new System.DateTime(2026, 12, 3));
+            payment.IncomeWithVAT.ShouldBe(5m);
+
+            var json = Serialize(payment);
+            json.ContainsKey("date").ShouldBeFalse();
+            json["created"].Value<string>().ShouldBe("2026-12-03");
+        }
+
+        [Fact]
         public void InvoicePaymentSendsDocumentNumberWhenSet()
         {
             var json = Serialize(new Birko.SuperFaktura.Request.Invoice.Payment { InvoiceID = 1, DocumentNumber = "PD2026/001" });

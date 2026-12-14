@@ -140,14 +140,19 @@ namespace SuperFaktura.Tests
             var added = await AddTestExpense();
             try
             {
+                // a day in the past, so a payment dated "today" (the day field ignored) fails
+                var day = System.DateTime.Today.AddDays(-3);
                 var payment = await apiClient.Expenses.AddPayment(new Birko.SuperFaktura.Request.Expense.Payment()
                 {
                     ExpenseID = added.Expense.ID.Value,
                     Currency = "EUR",
                     Amount = 2,
+                    Created = day,
                 });
                 payment.ShouldNotBe(null);
                 payment.Data.ExpensePayment.ShouldNotBeEmpty();
+
+                (await apiClient.Expenses.View(added.Expense.ID.Value)).ExpensePayment.Single().Created.Date.ShouldBe(day);
             }
             finally
             {

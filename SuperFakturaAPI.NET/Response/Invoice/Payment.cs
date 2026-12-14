@@ -11,9 +11,6 @@ namespace Birko.SuperFaktura.Response.Invoice
         [JsonProperty(PropertyName = "import_payment_id", NullValueHandling = NullValueHandling.Ignore)]
         public int? ImportPaymentID { get; set; }
 
-        [JsonProperty(PropertyName = "created", NullValueHandling = NullValueHandling.Ignore)]
-        public DateTime Created { get; set; }
-
         [JsonProperty(PropertyName = "document_no", NullValueHandling = NullValueHandling.Ignore)]
         public string DocumentNo { get; set; }
 
@@ -21,6 +18,7 @@ namespace Birko.SuperFaktura.Response.Invoice
         public decimal ExchangeRate { get; set; }
         [JsonProperty(PropertyName = "country_exchange_rate", NullValueHandling = NullValueHandling.Ignore)]
         public decimal? CountryExchangeRate { get; set; }
+        // The sum paid. The inherited Amount ("amount") is not: a 5.00 payment on a 23 % VAT invoice came back as amount 0.40, vat 4.60.
         [JsonProperty(PropertyName = "income_with_vat", NullValueHandling = NullValueHandling.Ignore)]
         public decimal? IncomeWithVAT { get; set; }
         [JsonProperty(PropertyName = "income_without_vat", NullValueHandling = NullValueHandling.Ignore)]
@@ -29,7 +27,7 @@ namespace Birko.SuperFaktura.Response.Invoice
         public decimal? IncomeWithVATHome { get; set; }
         [JsonProperty(PropertyName = "income_without_vat_home", NullValueHandling = NullValueHandling.Ignore)]
         public decimal? IncomeWithoutVATHome { get; set; }
-        // Payment date without time
+        // Not the payment's day (that is Created): on the sandbox it matched neither the payment's day nor the day it was posted.
         [JsonProperty(PropertyName = "created_date", NullValueHandling = NullValueHandling.Ignore)]
         [JsonConverter(typeof(Converters.DateConverter))]
         public DateTime? CreatedDate { get; set; }
